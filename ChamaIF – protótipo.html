@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ChamaIF – protótipo</title>
+<meta name="claude:search" content="Protótipo de um sistema de chamados de manutenção para um campus de instituto federal. Tem quatro telas navegáveis: login, listagem de chamados com filtro, detalhe do chamado e cadastro de novo chamado. Visual limpo em tons de verde, com status Aberto, Em andamento e Resolvido.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ef;--card:#fff;--ink:#16292b;--mute:#566a6c;--line:#d3ddd9;--pri:#1f7a4d;--onpri:#fff;--aberto:#b3392f;--andamento:#8a6100;--resolvido:#1f7a4d;--tint:#e4efe9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1b;--card:#172426;--ink:#e6efec;--mute:#9bb0b0;--line:#2a3d3f;--pri:#4cc38a;--onpri:#06231a;--aberto:#ff8a7e;--andamento:#e8b84a;--resolvido:#4cc38a;--tint:#1c3329;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1b;--card:#172426;--ink:#e6efec;--mute:#9bb0b0;--line:#2a3d3f;--pri:#4cc38a;--onpri:#06231a;--aberto:#ff8a7e;--andamento:#e8b84a;--resolvido:#4cc38a;--tint:#1c3329;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Source Sans 3",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{font-size:20px;color:var(--pri);margin-right:auto}
+header a{color:var(--ink);text-decoration:none;font-weight:600;padding:6px 10px;border-radius:6px}
+header a:hover,header a:focus-visible{background:var(--tint);outline:none}
+main{max-width:920px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+button,.btn{font:600 16px "Source Sans 3",system-ui,sans-serif;background:var(--pri);color:var(--onpri);border:0;border-radius:6px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.bar{display:flex;gap:12px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.bar select{width:auto}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:14px}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr:focus-visible{background:var(--tint);outline:none}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.s-Aberto{color:var(--aberto)}.s-Em-andamento{color:var(--andamento)}.s-Resolvido{color:var(--resolvido)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.meta div span{display:block;color:var(--mute);font-size:14px}
+.tl{list-style:none;padding:0;margin:8px 0 0;border-left:2px solid var(--line)}
+.tl li{padding:2px 0 14px 16px;position:relative}
+.tl li::before{content:"";position:absolute;left:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--pri)}
+.tl small{color:var(--mute);display:block}
+.login{max-width:380px;margin:40px auto}
+.empty{color:var(--mute);padding:20px 0}
+@media (prefers-reduced-motion:no-preference){section{animation:in .15s ease-out}@keyframes in{from{opacity:.4}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header id="nav" hidden>
+  <b>ChamaIF</b>
+  <a href="#lista">Chamados</a>
+  <a href="#cadastro">Novo chamado</a>
+  <a href="#login">Sair</a>
+</header>
+<main>
+  <section id="login" hidden>
+    <div class="login card">
+      <h1>Entrar no ChamaIF</h1>
+      <p class="sub">Use seu e-mail institucional.</p>
+      <label for="em">E-mail</label>
+      <input id="em" type="email" placeholder="nome@escola.ifrn.edu.br" autocomplete="off">
+      <label for="se">Senha</label>
+      <input id="se" type="password" autocomplete="off">
+      <p><button id="entrar">Entrar</button></p>
+      <p class="sub">Protótipo: qualquer e-mail e senha entram.</p>
+    </div>
+  </section>
+
+  <section id="lista" hidden>
+    <div class="bar">
+      <div><h1>Chamados</h1><p class="sub" style="margin:0">Acompanhe os pedidos de manutenção do campus.</p></div>
+      <div>
+        <label for="filtro" style="margin:0 0 4px">Filtrar por status</label>
+        <select id="filtro"><option>Todos</option><option>Aberto</option><option>Em andamento</option><option>Resolvido</option></select>
+      </div>
+      <a class="btn" href="#cadastro">Novo chamado</a>
+    </div>
+    <div class="card tablewrap">
+      <table>
+        <thead><tr><th>Nº</th><th>Título</th><th>Local</th><th>Prioridade</th><th>Status</th></tr></thead>
+        <tbody id="corpo"></tbody>
+      </table>
+      <p class="empty" id="vazio" hidden>Nenhum chamado com esse status.</p>
+    </div>
+  </section>
+
+  <section id="detalhe" hidden>
+    <p><a class="btn ghost" href="#lista">Voltar para a lista</a></p>
+    <div class="card" id="det"></div>
+  </section>
+
+  <section id="cadastro" hidden>
+    <h1>Novo chamado</h1>
+    <p class="sub">Descreva o problema para a equipe de manutenção.</p>
+    <div class="card">
+      <label for="f-titulo">Título</label>
+      <input id="f-titulo" placeholder="Ex.: Torneira do bebedouro vazando">
+      <label for="f-local">Local</label>
+      <select id="f-local"><option>Sala 12, Bloco B</option><option>Laboratório de Informática</option><option>Biblioteca</option><option>Banheiro, Bloco A</option></select>
+      <label for="f-cat">Categoria</label>
+      <select id="f-cat"><option>Elétrica</option><option>Hidráulica</option><option>Climatização</option><option>Mobiliário</option></select>
+      <label for="f-pri">Prioridade</label>
+      <select id="f-pri"><option>Baixa</option><option selected>Média</option><option>Alta</option></select>
+      <label for="f-desc">Descrição</label>
+      <textarea id="f-desc" rows="4" placeholder="O que aconteceu e desde quando?"></textarea>
+      <p><button id="abrir">Abrir chamado</button> <a class="btn ghost" href="#lista">Cancelar</a></p>
+      <p class="sub" id="erro" role="alert" style="color:var(--aberto);margin:0"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+var chamados=[
+ {id:1,t:"Lâmpada queimada na sala",l:"Sala 12, Bloco B",c:"Elétrica",p:"Média",s:"Aberto",d:"A lâmpada do fundo da sala não acende desde segunda-feira.",u:"Ana Souza",h:["Chamado aberto em 04/11"]},
+ {id:2,t:"Vazamento no banheiro",l:"Banheiro, Bloco A",c:"Hidráulica",p:"Alta",s:"Em andamento",d:"A pia do segundo box está vazando e molha o piso.",u:"Carlos Lima",h:["Chamado aberto em 02/11","Técnico João atribuído em 03/11"]},
+ {id:3,t:"Ar-condicionado sem refrigerar",l:"Laboratório de Informática",c:"Climatização",p:"Média",s:"Em andamento",d:"O aparelho liga, mas o ar sai quente.",u:"Marina Reis",h:["Chamado aberto em 28/10","Técnico Pedro atribuído em 30/10"]},
+ {id:4,t:"Cadeira quebrada",l:"Biblioteca",c:"Mobiliário",p:"Baixa",s:"Resolvido",d:"O encosto de uma cadeira da mesa 3 soltou.",u:"Ana Souza",h:["Chamado aberto em 20/10","Técnico João atribuído em 21/10","Resolvido em 22/10"]}
+];
+function esc(x){var d=document.createElement("div");d.textContent=x;return d.innerHTML}
+function cls(s){return "s-"+s.replace(" ","-")}
+function lista(){
+  var f=document.getElementById("filtro").value,b=document.getElementById("corpo"),n=0;b.innerHTML="";
+  chamados.forEach(function(c){
+    if(f!=="Todos"&&c.s!==f)return;n++;
+    var tr=document.createElement("tr");tr.tabIndex=0;
+    tr.innerHTML="<td>#"+c.id+"</td><td>"+esc(c.t)+"</td><td>"+esc(c.l)+"</td><td>"+esc(c.p)+"</td><td><span class='st "+cls(c.s)+"'>"+c.s+"</span></td>";
+    var go=function(){detalhe(c.id);location.hash="detalhe"};
+    tr.onclick=go;tr.onkeydown=function(e){if(e.key==="Enter")go()};
+    b.appendChild(tr);
+  });
+  document.getElementById("vazio").hidden=n>0;
+}
+function detalhe(id){
+  var c=chamados.filter(function(x){return x.id===id})[0];
+  document.getElementById("det").innerHTML="<h1>#"+c.id+" "+esc(c.t)+"</h1><span class='st "+cls(c.s)+"'>"+c.s+"</span>"+
+   "<div class='meta'><div><span>Local</span>"+esc(c.l)+"</div><div><span>Categoria</span>"+esc(c.c)+"</div><div><span>Prioridade</span>"+esc(c.p)+"</div><div><span>Solicitante</span>"+esc(c.u)+"</div></div>"+
+   "<h2 style='font-size:18px'>Descrição</h2><p>"+esc(c.d)+"</p><h2 style='font-size:18px'>Histórico</h2><ul class='tl'>"+c.h.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>";
+}
+function rota(){
+  var h=location.hash.slice(1);if(["login","lista","detalhe","cadastro"].indexOf(h)<0)h="login";
+  ["login","lista","detalhe","cadastro"].forEach(function(s){document.getElementById(s).hidden=s!==h});
+  document.getElementById("nav").hidden=h==="login";
+  if(h==="lista")lista();
+  if(h==="detalhe"&&!document.getElementById("det").innerHTML)detalhe(1);
+}
+document.getElementById("entrar").onclick=function(){location.hash="lista"};
+document.getElementById("filtro").onchange=lista;
+document.getElementById("abrir").onclick=function(){
+  var t=document.getElementById("f-titulo").value.trim(),d=document.getElementById("f-desc").value.trim(),e=document.getElementById("erro");
+  if(!t||!d){e.textContent="Preencha o título e a descrição para abrir o chamado.";return}
+  e.textContent="";
+  chamados.unshift({id:chamados.length+1,t:t,l:document.getElementById("f-local").value,c:document.getElementById("f-cat").value,p:document.getElementById("f-pri").value,s:"Aberto",d:d,u:"Você",h:["Chamado aberto agora"]});
+  document.getElementById("f-titulo").value="";document.getElementById("f-desc").value="";
+  location.hash="lista";
+};
+window.addEventListener("hashchange",rota);rota();
+</script>
+</body>
+</html>
